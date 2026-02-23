@@ -4,7 +4,7 @@
 [![.NET](https://img.shields.io/badge/.NET-9.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/9.0)
 [![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 
-**DbStudio** 是一款基于 .NET 9 和 WPF 技术栈开发的现代化数据库管理工具。采用清洁架构（Clean Architecture）设计模式，提供直观的用户界面和强大的数据库管理功能。
+**DbStudio** 是一款基于 .NET 9 和 WPF 技术栈开发的现代化数据库管理工具。采用 Clean Architecture 设计模式，提供直观的用户界面和强大的数据库管理功能。
 
 ## ✨ 核心特性
 
