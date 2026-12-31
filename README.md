@@ -1,10 +1,16 @@
+<div align="center">
+
+<img src="assets/AppIcon.png" alt="DbStudio Logo" width="120" />
+
 # DbStudio
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![.NET](https://img.shields.io/badge/.NET-9.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/9.0)
+[![.NET](https://img.shields.io/badge/.NET-11.0-blue.svg)](https://dotnet.microsoft.com/download/dotnet/11.0)
 [![Platform](https://img.shields.io/badge/Platform-Windows-lightgrey.svg)](https://www.microsoft.com/windows)
 
-**DbStudio** 是一款基于 .NET 9 和 WPF 技术栈开发的现代化数据库管理工具。采用 Clean Architecture 设计模式，提供直观的用户界面和强大的数据库管理功能。
+**DbStudio** 是一款基于 .NET 11 和 WPF 技术栈开发的现代化数据库管理工具。采用 Clean Architecture 设计模式，提供直观的用户界面和强大的数据库管理功能。
+
+</div>
 
 ## ✨ 核心特性
 
@@ -29,7 +35,7 @@
 
 ### 核心技术栈
 
-- **框架**: .NET 9.0 / WPF
+- **框架**: .NET 11.0 / WPF
 - **架构模式**: Clean Architecture + CQRS + MediatR
 - **UI 框架**: HandyControl + CommunityToolkit.Mvvm
 - **数据访问**: Dapper + LiteDB
@@ -43,7 +49,7 @@
 ### 系统要求
 
 - Windows 10 或更高版本
-- .NET 9.0 Runtime 或更高版本
+- .NET 11.0 Runtime 或更高版本
 
 ### 安装与运行
 
@@ -78,27 +84,17 @@ dotnet publish -c Release --self-contained -r win-x64 DbStudio.WpfApp
 
 ### 连接管理
 
-- **历史连接** - 快速访问之前使用过的数据库连接
-
-  ![历史连接](/images/Snipaste_2022-01-14_13-56-48.png)
-
-- **新建连接** - 配置新的数据库连接参数
-
-  ![新建连接](/images/Snipaste_2022-01-14_13-57-21.png)
+| 历史连接 | 新建连接 |
+| :---: | :---: |
+| 快速访问之前使用过的数据库连接 | 配置新的数据库连接参数 |
+| ![历史连接](assets/Snipaste_2022-01-14_13-56-48.png) | ![新建连接](assets/Snipaste_2022-01-14_13-57-21.png) |
 
 ### 数据库操作
 
-- **快照管理** - 创建和管理数据库快照
-
-  ![快照相关](/images/Snipaste_2022-01-14_13-57-35.png)
-
-- **备份还原** - 数据库备份和还原操作界面
-
-  ![备份还原相关](/images/Snipaste_2022-01-14_13-57-53.png)
-
-- **数据库信息** - 查看数据库详细信息和统计数据
-
-  ![数据库信息相关](/images/Snipaste_2022-01-14_13-58-02.png)
+| 快照管理 | 备份还原 | 数据库信息 |
+| :---: | :---: | :---: |
+| 创建和管理数据库快照 | 数据库备份和还原操作界面 | 查看数据库详细信息和统计数据 |
+| ![快照管理](assets/Snipaste_2022-01-14_13-57-35.png) | ![备份还原](assets/Snipaste_2022-01-14_13-57-53.png) | ![数据库信息](assets/Snipaste_2022-01-14_13-58-02.png) |
 
 ## 🛠️ 开发指南
 
@@ -111,8 +107,8 @@ dotnet publish -c Release --self-contained -r win-x64 DbStudio.WpfApp
 
 ### 开发环境设置
 
-1. 安装 Visual Studio 2019/2022 或 Visual Studio Code
-2. 安装 .NET 9.0 SDK
+1. 安装 Visual Studio 2022 及以上版本或 Visual Studio Code
+2. 安装 .NET 11.0 SDK
 3. 推荐安装的扩展：
    - C# for Visual Studio Code
    - .NET Core Tools

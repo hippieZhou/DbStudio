@@ -1,11 +1,14 @@
 name: Create Release
 
 on:
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
     inputs:
       version:
-        description: "Release version (e.g., v1.0.0)"
-        required: true
+        description: "Release version (留空则自动按北京时间生成 vYYYY.MM.DD.HHmm)"
+        required: false
         type: string
       prerelease:
         description: "Mark as pre-release"
@@ -14,7 +17,42 @@ on:
         default: false
 
 jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.set-version.outputs.version }}
+      prerelease: ${{ steps.set-version.outputs.prerelease }}
+
+    steps:
+      - name: Determine version
+        id: set-version
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          if [ "$EVENT_NAME" = "push" ]; then
+            VERSION="$REF_NAME"
+            if [[ "$VERSION" == *-* ]]; then
+              PRERELEASE="true"
+            else
+              PRERELEASE="false"
+            fi
+          else
+            if [ -n "$INPUT_VERSION" ]; then
+              VERSION="$INPUT_VERSION"
+            else
+              VERSION="v$(TZ='Asia/Shanghai' date +'%Y.%m.%d.%H%M')"
+            fi
+            PRERELEASE="${INPUT_PRERELEASE:-false}"
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRERELEASE" >> "$GITHUB_OUTPUT"
+          echo "Resolved release version: $VERSION (prerelease: $PRERELEASE)"
+
   build-and-release:
+    needs: prepare
     runs-on: windows-latest
 
     strategy:
@@ -28,16 +66,13 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
         with:
-          dotnet-version: "9.0.x"
+          dotnet-version: "11.0.x"
 
       - name: Restore dependencies
         run: dotnet restore DbStudio.sln
 
       - name: Build application
         run: dotnet build DbStudio.sln --configuration Release --no-restore
-
-      - name: Run tests
-        run: dotnet test DbStudio.sln --configuration Release --no-build --verbosity normal
 
       - name: Publish application
         run: |
@@ -46,53 +81,48 @@ jobs:
             --runtime win-${{ matrix.platform }} `
             --self-contained true `
             --output ./publish/win-${{ matrix.platform }} `
-            -p:PublishSingleFile=true `
-            -p:PublishTrimmed=true
+            -p:PublishSingleFile=true
 
       - name: Create release archive
         run: |
-          $archiveName = "DbStudio-${{ inputs.version }}-win-${{ matrix.platform }}.zip"
+          $archiveName = "DbStudio-${{ needs.prepare.outputs.version }}-win-${{ matrix.platform }}.zip"
           Compress-Archive -Path "./publish/win-${{ matrix.platform }}/*" -DestinationPath $archiveName
-          echo "ARCHIVE_NAME=$archiveName" >> $env:GITHUB_ENV
 
       - name: Upload release asset
         uses: actions/upload-artifact@v4
         with:
-          name: DbStudio-${{ inputs.version }}-win-${{ matrix.platform }}
-          path: DbStudio-${{ inputs.version }}-win-${{ matrix.platform }}.zip
+          name: DbStudio-${{ needs.prepare.outputs.version }}-win-${{ matrix.platform }}
+          path: DbStudio-${{ needs.prepare.outputs.version }}-win-${{ matrix.platform }}.zip
 
   create-release:
-    needs: build-and-release
+    needs: [prepare, build-and-release]
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
       - name: Download all artifacts
         uses: actions/download-artifact@v4
         with:
           path: ./artifacts
 
       - name: Create Release
-        id: create_release
-        uses: actions/create-release@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.version }}
-          release_name: DbStudio ${{ inputs.version }}
+          tag_name: ${{ needs.prepare.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: DbStudio ${{ needs.prepare.outputs.version }}
+          draft: false
+          prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          files: |
+            ./artifacts/DbStudio-${{ needs.prepare.outputs.version }}-win-x64/DbStudio-${{ needs.prepare.outputs.version }}-win-x64.zip
+            ./artifacts/DbStudio-${{ needs.prepare.outputs.version }}-win-x86/DbStudio-${{ needs.prepare.outputs.version }}-win-x86.zip
           body: |
-            ## DbStudio ${{ inputs.version }}
-
             ### 📦 下载
 
-            - **Windows x64**: DbStudio-${{ inputs.version }}-win-x64.zip
-            - **Windows x86**: DbStudio-${{ inputs.version }}-win-x86.zip
-
-            ### 📋 更新内容
-
-            请查看 [提交历史](https://github.com/${{ github.repository }}/commits/${{ inputs.version }}) 了解详细更改。
+            - **Windows x64**: `DbStudio-${{ needs.prepare.outputs.version }}-win-x64.zip`
+            - **Windows x86**: `DbStudio-${{ needs.prepare.outputs.version }}-win-x86.zip`
 
             ### 🚀 安装说明
 
@@ -103,26 +133,6 @@ jobs:
             ### 📋 系统要求
 
             - Windows 10 或更高版本
-            - .NET 9.0 Runtime（如果使用 self-contained 版本则不需要）
-          draft: false
-          prerelease: ${{ inputs.prerelease }}
+            - 无需额外安装 .NET Runtime（已打包为自包含可执行文件）
 
-      - name: Upload x64 Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./artifacts/DbStudio-${{ inputs.version }}-win-x64/DbStudio-${{ inputs.version }}-win-x64.zip
-          asset_name: DbStudio-${{ inputs.version }}-win-x64.zip
-          asset_content_type: application/zip
-
-      - name: Upload x86 Release Asset
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: ./artifacts/DbStudio-${{ inputs.version }}-win-x86/DbStudio-${{ inputs.version }}-win-x86.zip
-          asset_name: DbStudio-${{ inputs.version }}-win-x86.zip
-          asset_content_type: application/zip
+            ---

@@ -1,0 +1,25 @@
+changelog:
+  exclude:
+    labels:
+      - ignore-for-release
+    authors:
+      - dependabot
+  categories:
+    - title: ✨ 新功能与改进
+      labels:
+        - enhancement
+        - ui/ux
+        - database
+    - title: 🐛 问题修复
+      labels:
+        - bug
+    - title: ⚡ 性能优化
+      labels:
+        - performance
+    - title: 📚 文档与配置
+      labels:
+        - documentation
+        - configuration
+    - title: 🔧 其他变更
+      labels:
+        - "*"
